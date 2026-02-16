@@ -2,6 +2,10 @@
 
 touch "$HOME"/.psqlrc.local
 
+# Create undo directory for persistent vim undo
+mkdir -p "$HOME"/.vim/undo
+
+# Setup vim-plug for Vim
 if [ -e "$HOME"/.vim/autoload/plug.vim ]; then
   vim -E -s +PlugUpgrade +qa
 else
@@ -9,6 +13,24 @@ else
       https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
 fi
 vim -u "$HOME"/.vimrc.bundles +PlugUpdate +PlugClean! +qa
+
+# Setup vim-plug for Neovim (if installed)
+if command -v nvim >/dev/null 2>&1; then
+  nvim_autoload="$HOME/.local/share/nvim/site/autoload"
+  if [ ! -e "$nvim_autoload/plug.vim" ]; then
+    mkdir -p "$nvim_autoload"
+    curl -fLo "$nvim_autoload/plug.vim" \
+        https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
+  fi
+fi
+
+# Setup starship config symlink
+if [ -f "$HOME/.config/starship.toml" ] || [ -L "$HOME/.config/starship.toml" ]; then
+  : # already exists
+else
+  mkdir -p "$HOME/.config"
+  ln -sf "$HOME/.starship.toml" "$HOME/.config/starship.toml" 2>/dev/null || true
+fi
 
 reset -Q
 
@@ -26,3 +48,20 @@ rename the file to \`zprofile':
 
 MSG
 fi
+
+# Suggest installing modern CLI tools
+cat <<MSG
+
+Dotfiles installed successfully!
+
+Recommended modern CLI tools (install any you're missing):
+  - fzf       : fuzzy finder (Ctrl-R history, Ctrl-T files)
+  - ripgrep   : fast search (rg)
+  - fd        : fast find alternative
+  - bat       : cat with syntax highlighting
+  - eza       : modern ls replacement
+  - delta     : better git diffs
+  - starship  : cross-shell prompt
+  - neovim    : modern vim
+
+MSG

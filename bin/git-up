@@ -1,6 +1,19 @@
 #!/bin/sh
+#
+# Fetch and rebase on the default remote branch (main or master).
 
 set -e
 
 git fetch origin
-git rebase origin/master "$@"
+
+# Detect default branch (main or master)
+default_branch=$(git remote show origin 2>/dev/null | sed -n 's/.*HEAD branch: //p')
+if [ -z "$default_branch" ]; then
+  if git show-ref --verify --quiet refs/remotes/origin/main; then
+    default_branch="main"
+  else
+    default_branch="master"
+  fi
+fi
+
+git rebase "origin/$default_branch" "$@"

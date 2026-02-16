@@ -1,7 +1,9 @@
 [init]
   templatedir = ~/.git_template
+  defaultBranch = main
 [push]
   default = current
+  autoSetupRemote = true
 [color]
   ui = auto
 [alias]
@@ -10,20 +12,55 @@
   branches = for-each-ref --sort=-committerdate --format=\"%(color:blue)%(authordate:relative)\t%(color:red)%(authorname)\t%(color:white)%(color:bold)%(refname:short)\" refs/remotes
   ci = commit -v
   co = checkout
-  pf = push --force-with-lease
+  sw = switch
+  rs = restore
+  pf = push --force-with-lease --force-if-includes
   st = status
+  unstage = reset HEAD --
+  amend = commit --amend --no-edit
+  lg = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+  recent = branch --sort=-committerdate --format='%(committerdate:relative)%09%(refname:short)'
+  gone = "!git fetch -p && git for-each-ref --format '%(refname:short) %(upstream:track)' refs/heads | awk '$2 == \"[gone]\" { print $1 }'"
+  wip = "!git add -A && git commit -m 'WIP [skip ci]'"
 [core]
   excludesfile = ~/.gitignore
   autocrlf = input
+  pager = delta --dark --line-numbers 2>/dev/null || less
+[interactive]
+  diffFilter = delta --color-only 2>/dev/null || cat
+[delta]
+  navigate = true
+  side-by-side = false
+  line-numbers = true
 [merge]
   ff = only
+  conflictstyle = zdiff3
 [commit]
   template = ~/.gitmessage
+  verbose = true
 [fetch]
   prune = true
+  prunetags = true
 [rebase]
   autosquash = true
-[include]
-  path = ~/.gitconfig.local
+  autostash = true
+  updateRefs = true
+[rerere]
+  enabled = true
 [diff]
   colorMoved = zebra
+  algorithm = histogram
+[column]
+  ui = auto
+[branch]
+  sort = -committerdate
+[tag]
+  sort = -version:refname
+[transfer]
+  fsckObjects = true
+[receive]
+  fsckObjects = true
+[pull]
+  rebase = true
+[include]
+  path = ~/.gitconfig.local

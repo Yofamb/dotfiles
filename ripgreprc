@@ -1,0 +1,28 @@
+# ripgrep configuration
+# https://github.com/BurntSushi/ripgrep/blob/master/GUIDE.md
+
+# Search hidden files and directories
+--hidden
+
+# Follow symbolic links
+--follow
+
+# Don't search these directories
+--glob=!.git/
+--glob=!node_modules/
+--glob=!vendor/
+--glob=!.bundle/
+--glob=!tmp/
+--glob=!log/
+--glob=!coverage/
+--glob=!dist/
+--glob=!build/
+--glob=!__pycache__/
+--glob=!.next/
+--glob=!target/
+
+# Smart case sensitivity
+--smart-case
+
+# Sort by file path
+--sort=path

@@ -1,22 +1,45 @@
 #!/bin/sh
 #
-# Find and replace by a given list of files.
+# Find and replace across files.
 #
-# replace foo bar **/*.rb
+# Usage: replace <find> <replace> [files/dirs...]
+#
+# Examples:
+#   replace foo bar **/*.rb
+#   replace 'old_func' 'new_func' src/
+
+set -e
+
+if [ $# -lt 2 ]; then
+  echo "Usage: replace <find> <replace> [files/dirs...]" >&2
+  exit 1
+fi
 
 find_this="$1"
 shift
 replace_with="$1"
 shift
 
-if command -v rg &>/dev/null ; then
+if command -v rg >/dev/null 2>&1; then
   items=$(rg -l --color never "$find_this" "$@")
-else
+elif command -v ag >/dev/null 2>&1; then
   items=$(ag -l --nocolor "$find_this" "$@")
+else
+  echo "Error: requires ripgrep (rg) or the silver searcher (ag)" >&2
+  exit 1
 fi
 
+if [ -z "$items" ]; then
+  echo "No files contain '$find_this'" >&2
+  exit 0
+fi
+
+count=0
 temp="${TMPDIR:-/tmp}/replace_temp_file.$$"
 IFS=$'\n'
 for item in $items; do
   sed "s/$find_this/$replace_with/g" "$item" > "$temp" && mv "$temp" "$item"
+  count=$((count + 1))
 done
+
+echo "Replaced in $count file(s)"

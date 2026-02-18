@@ -1,19 +1,57 @@
 # Unix
-alias ll="ls -al"
 alias ln="ln -v"
 alias mkdir="mkdir -p"
 alias e="$EDITOR"
 alias v="$VISUAL"
 
+# Modern CLI replacements (with fallbacks)
+if command -v eza &>/dev/null; then
+  alias ls="eza"
+  alias ll="eza -alh --git --icons"
+  alias lt="eza --tree --level=2 --icons"
+else
+  alias ll="ls -alh"
+fi
+
+if command -v bat &>/dev/null; then
+  alias cat="bat --paging=never"
+  alias catp="bat --plain"
+fi
+
+if command -v fd &>/dev/null; then
+  alias find="fd"
+fi
+
 # Bundler
 alias b="bundle"
 
 # Rails
-alias migrate="rake db:migrate db:rollback && rake db:migrate db:test:prepare"
+alias migrate="bin/rails db:migrate db:rollback && bin/rails db:migrate db:test:prepare"
 alias s="rspec"
+
+# Docker
+alias dc="docker compose"
+alias dcu="docker compose up -d"
+alias dcd="docker compose down"
+alias dcl="docker compose logs -f"
+
+# Git shortcuts (beyond gitconfig aliases)
+alias gs="git status"
+alias gd="git diff"
+alias gds="git diff --staged"
+alias gco="git checkout"
+alias gsw="git switch"
+alias gp="git pull"
+alias gl="git lg"
 
 # Pretty print the path
 alias path='echo $PATH | tr -s ":" "\n"'
+
+# Reload shell
+alias reload='exec $SHELL -l'
+
+# IP addresses
+alias myip="curl -s https://ifconfig.me"
 
 # Include custom aliases
 [[ -f ~/.aliases.local ]] && source ~/.aliases.local

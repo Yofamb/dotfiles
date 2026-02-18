@@ -6,18 +6,39 @@ let mapleader = " "
 set backspace=2   " Backspace deletes like most programs in insert mode
 set nobackup
 set nowritebackup
-set noswapfile    " http://robots.thoughtbot.com/post/18739402579/global-gitignore#comment-458413287
-set history=50
+set noswapfile
+set history=1000
 set ruler         " show the cursor position all the time
 set showcmd       " display incomplete commands
 set incsearch     " do incremental searching
+set hlsearch      " highlight search matches
 set laststatus=2  " Always display the status line
 set autowrite     " Automatically :write before running commands
+set hidden        " allow switching buffers without saving
+set mouse=a       " enable mouse support
+set updatetime=250 " faster CursorHold events
+set signcolumn=yes " always show sign column to avoid text shifting
+set scrolloff=8   " keep 8 lines visible above/below cursor
+set sidescrolloff=8
+
+" Undo persistence
+if has('persistent_undo')
+  set undofile
+  set undodir=~/.vim/undo
+  if !isdirectory(&undodir)
+    call mkdir(&undodir, 'p')
+  endif
+endif
 
 " Switch syntax highlighting on, when the terminal has colors
 " Also switch on highlighting the last used search pattern.
 if (&t_Co > 2 || has("gui_running")) && !exists("syntax_on")
   syntax on
+endif
+
+" True color support
+if has('termguicolors')
+  set termguicolors
 endif
 
 if filereadable(expand("~/.vimrc.bundles"))
@@ -56,15 +77,14 @@ augroup ale
   autocmd!
 
   if g:has_async
-    autocmd VimEnter *
-      \ set updatetime=1000 |
-      \ let g:ale_lint_on_text_changed = 0
-    autocmd CursorHold * call ale#Queue(0)
-    autocmd CursorHoldI * call ale#Queue(0)
-    autocmd InsertEnter * call ale#Queue(0)
-    autocmd InsertLeave * call ale#Queue(0)
+    let g:ale_lint_on_text_changed = 'normal'
+    let g:ale_lint_on_insert_leave = 1
+    let g:ale_lint_delay = 200
+    let g:ale_sign_error = '>'
+    let g:ale_sign_warning = '-'
+    let g:ale_fix_on_save = 1
   else
-    echoerr "The thoughtbot dotfiles require NeoVim or Vim 8"
+    echoerr "These dotfiles require NeoVim or Vim 8"
   endif
 augroup END
 
@@ -84,21 +104,25 @@ set list listchars=tab:»·,trail:·,nbsp:·
 " Use one space, not two, after punctuation.
 set nojoinspaces
 
-" Use The Silver Searcher https://github.com/ggreer/the_silver_searcher
-if executable('ag')
-  " Use Ag over Grep
+" Use ripgrep for :grep (falls back to ag, then default grep)
+if executable('rg')
+  set grepprg=rg\ --vimgrep\ --smart-case\ --hidden
+  set grepformat=%f:%l:%c:%m
+elseif executable('ag')
   set grepprg=ag\ --nogroup\ --nocolor
+endif
 
-  " Use ag in CtrlP for listing files. Lightning fast and respects .gitignore
-  let g:ctrlp_user_command = 'ag --literal --files-with-matches --nocolor --hidden -g "" %s'
+" fzf.vim configuration
+nnoremap <C-p> :Files<CR>
+nnoremap <Leader>f :Files<CR>
+nnoremap <Leader>b :Buffers<CR>
+nnoremap <Leader>/ :Rg<SPACE>
+nnoremap \ :Rg<SPACE>
+nnoremap <Leader>h :History<CR>
 
-  " ag is fast enough that CtrlP doesn't need to cache
-  let g:ctrlp_use_caching = 0
-
-  if !exists(":Ag")
-    command -nargs=+ -complete=file -bar Ag silent! grep! <args>|cwindow|redraw!
-    nnoremap \ :Ag<SPACE>
-  endif
+" Use ripgrep with fzf
+if executable('rg')
+  let $FZF_DEFAULT_COMMAND = 'rg --files --hidden --glob "!.git/"'
 endif
 
 " Make it obvious where 80 characters is
@@ -108,11 +132,13 @@ set colorcolumn=+1
 " Numbers
 set number
 set numberwidth=5
+set relativenumber
 
 " Tab completion
 " will insert tab at beginning of line,
 " will use completion if not at beginning
 set wildmode=list:longest,list:full
+set wildignore+=*.o,*.obj,.git,*.rbc,*.pyc,__pycache__,node_modules
 function! InsertTabWrapper()
     let col = col('.') - 1
     if !col || getline('.')[col - 1] !~ '\k'
@@ -160,6 +186,9 @@ nnoremap <C-l> <C-w>l
 nnoremap ]r :ALENextWrap<CR>
 nnoremap [r :ALEPreviousWrap<CR>
 
+" Clear search highlighting with <Leader>c
+nnoremap <Leader>c :nohlsearch<CR>
+
 " Set spellfile to location that is guaranteed to exist, can be symlinked to
 " Dropbox or kept in Git and managed outside of thoughtbot/dotfiles using rcm.
 set spellfile=$HOME/.vim-spell-en.utf-8.add
@@ -168,6 +197,9 @@ set spellfile=$HOME/.vim-spell-en.utf-8.add
 set complete+=kspell
 
 " Always use vertical diffs
+if has('nvim-0.3.2') || has('patch-8.1.0360')
+  set diffopt+=internal,algorithm:histogram
+endif
 set diffopt+=vertical
 
 " Local config

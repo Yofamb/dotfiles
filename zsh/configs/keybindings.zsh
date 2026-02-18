@@ -3,6 +3,10 @@ stty -ixon
 
 # vi mode
 bindkey -v
+
+# reduce key timeout for faster mode switching
+export KEYTIMEOUT=1
+
 bindkey "^F" vi-cmd-mode
 
 # handy keybindings
@@ -15,3 +19,14 @@ bindkey "^Y" accept-and-hold
 bindkey "^N" insert-last-word
 bindkey "^Q" push-line-or-edit
 bindkey -s "^T" "^[Isudo ^[A" # "t" for "toughguy"
+
+# fzf keybindings (loaded if fzf is installed)
+if [ -f ~/.fzf.zsh ]; then
+  source ~/.fzf.zsh
+elif [ -f /usr/share/fzf/key-bindings.zsh ]; then
+  source /usr/share/fzf/key-bindings.zsh
+  source /usr/share/fzf/completion.zsh
+elif [ -f /opt/homebrew/opt/fzf/shell/key-bindings.zsh ]; then
+  source /opt/homebrew/opt/fzf/shell/key-bindings.zsh
+  source /opt/homebrew/opt/fzf/shell/completion.zsh
+fi

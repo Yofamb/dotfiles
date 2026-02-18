@@ -16,8 +16,22 @@
 --exclude=bower_components
 --exclude=node_modules
 --exclude=vendor
+--exclude=.bundle
+--exclude=dist
+--exclude=build
+--exclude=coverage
+--exclude=tmp
+--exclude=.next
+--exclude=target
+--exclude=__pycache__
 --languages=-javascript
 --langdef=js
 --langmap=js:.js
 --langmap=js:+.jsx
+--langmap=js:+.ts
+--langmap=js:+.tsx
 --regex-js=/[ \t.]([A-Z][A-Z0-9._$]+)[ \t]*[=:][ \t]*([0-9"'\[\{]|null)/\1/n,constant/
+--regex-js=/^[ \t]*(export[ \t]+)?(default[ \t]+)?function[ \t]+([a-zA-Z0-9_]+)/\3/f,function/
+--regex-js=/^[ \t]*(export[ \t]+)?(default[ \t]+)?class[ \t]+([a-zA-Z0-9_]+)/\3/C,class/
+--regex-js=/^[ \t]*(export[ \t]+)?interface[ \t]+([a-zA-Z0-9_]+)/\2/i,interface/
+--regex-js=/^[ \t]*(export[ \t]+)?type[ \t]+([a-zA-Z0-9_]+)/\2/t,type/
